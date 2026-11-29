@@ -33,6 +33,39 @@ Run `npm run dev` in the backend and frontend folders to start the application.
 
 ---
 
+## API Documentation
+
+Developers can use the LinkFlow REST API to build their own URL-shortening applications.
+
+**Base URL:** `https://url-shortening-service-gk2b.onrender.com`
+
+### Endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/shorten` | Create a short URL |
+| GET | `/r/:code` | Redirect to the original URL |
+| GET | `/shorten/:code` | Retrieve link details |
+| GET | `/shorten/:code/stats` | Get link statistics |
+| PUT | `/shorten/:code` | Update a link |
+| DELETE | `/shorten/:code` | Delete a link |
+
+### Example Request
+
+```javascript
+const response = await fetch(
+  "https://url-shortening-service-gk2b.onrender.com/shorten",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "https://example.com" })
+  }
+);
+
+const data = await response.json();
+console.log(data);
+```
+
 Developed as part of the Tech With Naza BuildCamp.
 
 ## Author
