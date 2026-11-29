@@ -39,9 +39,18 @@ router.post("/shorten", async (req, res) => {
         [parsedURL.href, shortCode]
       );
 
-      if (result.rowCount > 0) {
-        return res.status(201).json(result.rows[0]);
-      }
+  if (result.rowCount > 0) {
+  const savedUrl = result.rows[0];
+
+  const baseUrl =
+    process.env.PUBLIC_BASE_URL ||
+    `http://localhost:${process.env.PORT || 3000}`;
+
+  return res.status(201).json({
+    ...savedUrl,
+    shortUrl: `${baseUrl}/r/${savedUrl.shortCode}`,
+  });
+}
     }
 
     return res.status(500).json({
@@ -203,6 +212,32 @@ router.delete("/shorten/:code", async (req, res) => {
     console.error(error);
     return res.status(500).json({
       error: "Failed to delete URL",
+    });
+  }
+});
+
+router.get("/r/:code", async (req, res) => {
+  try {
+    const { code } = req.params;
+
+    const result = await pool.query(
+      `UPDATE urls
+       SET access_count = access_count + 1
+       WHERE short_code = $1
+       RETURNING original_url`,
+      [code]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Short URL not found",
+      });
+    }
+
+    return res.redirect(302, result.rows[0].original_url);
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to redirect URL",
     });
   }
 });
